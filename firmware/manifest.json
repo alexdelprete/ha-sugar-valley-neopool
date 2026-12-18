@@ -1,23 +1,23 @@
 {
-  "tasmota_version": "16.0.0",
-  "tasmota_tag": "v16.0.0",
-  "tasmota_codename": "Theo",
-  "release_url": "https://github.com/arendst/Tasmota/releases/tag/v16.0.0",
-  "published_at": "2026-11-21T16:32:37Z",
-  "available_from": "2026-11-22T16:32:37Z",
+  "tasmota_version": "16.1.0",
+  "tasmota_tag": "v16.1.0",
+  "tasmota_codename": "",
+  "release_url": "https://github.com/arendst/Tasmota/releases/tag/v16.1.0",
+  "published_at": "2026-12-18T10:58:57Z",
+  "available_from": "2026-12-19T10:58:57Z",
   "builds": {
     "esp8266": {
       "env": "tasmota",
       "image": "tasmota-neopool",
       "ota": {
         "file": "NeoPool_ESP8266_tasmota.bin.gz",
-        "size": 480495,
-        "sha256": "8df30cdb895f5583c7efcbb78ec6613a03d49d29a2e888e879145af1a71f43bf"
+        "size": 477231,
+        "sha256": "607b29fe9812ab0c9b1e77112bd6cddebd7223bf263dca5008cdbe9b37c62777"
       },
       "serial": {
         "file": "NeoPool_ESP8266_tasmota.bin",
-        "size": 683888,
-        "sha256": "b3d5b2cbda2a570b55cc204e559c927080662f0ae985e2789c0f8d22c9467656"
+        "size": 670480,
+        "sha256": "d68f9346444f84e9d27ec3b4bcfd00f68fad59bc44535d17d9c39564f4d7b018"
       }
     },
     "esp32": {
@@ -25,13 +25,13 @@
       "image": "tasmota32-neopool",
       "ota": {
         "file": "NeoPool_ESP32_tasmota32.bin",
-        "size": 2231792,
-        "sha256": "6c8ff5a2970f83b5fef0a16001285a67aa77b97f4b636c7dbfc3ddd21e5dec1d"
+        "size": 2258576,
+        "sha256": "e3ad6ae296ad808a761a28126f5f0fc1644b9c090c5c8372875fd40f025f541f"
       },
       "factory": {
         "file": "NeoPool_ESP32_tasmota32.factory.bin",
-        "size": 3149296,
-        "sha256": "4fce071cad49085b0a4105eb2631ce8168cf81bfb24db98a9ce0bb5391f55258"
+        "size": 3176080,
+        "sha256": "6a6096d822660cb77de4a1f277df3907ec6b44148a1bdfb8f6a28f6c889b843f"
       }
     },
     "esp32c3": {
@@ -39,13 +39,13 @@
       "image": "tasmota32c3-neopool",
       "ota": {
         "file": "NeoPool_ESP32C3_tasmota32c3.bin",
-        "size": 2234224,
-        "sha256": "bf3aeaad5fdac546cfcc4d8f7b25bb5936cd39b7f71f828a4ab897a886e430c6"
+        "size": 2274096,
+        "sha256": "5047e39bd70fae7531b85829ca1979b2f1b31576f81554b40825f795c8fbb304"
       },
       "factory": {
         "file": "NeoPool_ESP32C3_tasmota32c3.factory.bin",
-        "size": 3151728,
-        "sha256": "b6f2c3b3e417982c53cfb9631c4dc9f1ad3e1fed61a602a6c051fba2603f5a1b"
+        "size": 3191600,
+        "sha256": "a0ec319be2199292fc9ee2d4145856509e5d4eb8788154ed0ada4396f7a1be81"
       }
     },
     "esp32s3": {
@@ -53,13 +53,13 @@
       "image": "tasmota32s3-neopool",
       "ota": {
         "file": "NeoPool_ESP32S3_tasmota32s3.bin",
-        "size": 2155536,
-        "sha256": "99a6176a6290e4a7b99f521743fcbb67b8578bee2402745356dbc17e229ff5e6"
+        "size": 2155952,
+        "sha256": "e7ecdd0fac99fad8c9d3ef89cc26156f4fcc31089fc1e2727ab49cdf062dda7c"
       },
       "factory": {
         "file": "NeoPool_ESP32S3_tasmota32s3.factory.bin",
-        "size": 3073040,
-        "sha256": "c6156ce7022899487421583d86b338fba1fa9119aede9b41a0a7c6f83b0b80b8"
+        "size": 3073456,
+        "sha256": "e3cde67ff3724bd708563fa458e61c3360906ef31fa7d715d872a4afd8fdea76"
       }
     }
   }
