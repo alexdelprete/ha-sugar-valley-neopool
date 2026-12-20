@@ -21,6 +21,12 @@ on:
         description: "Tasmota release tag to build (e.g. v16.0.0). Empty = latest stable."
         required: false
         default: ""
+      ref:
+        description: >-
+          Tasmota branch or commit to build instead of the tag (empty = the tag). Use it when
+          upstream tagged the wrong commit; tasmota_version.h there must still match the tag.
+        required: false
+        default: ""
       force:
         description: "Build even if firmware/ is already on this version."
         type: boolean
@@ -44,6 +50,7 @@ jobs:
     outputs:
       build: ${{ steps.decide.outputs.build }}
       tag: ${{ steps.decide.outputs.tag }}
+      commit: ${{ steps.verify.outputs.commit }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -82,6 +89,42 @@ jobs:
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           echo "build=${build}" >> "$GITHUB_OUTPUT"
 
+      # The tag name alone is not proof of the version: upstream's v16.1.0 tag pointed at a
+      # development commit still at 16.0.0.8 (run 50280146298). Resolve the source to one commit,
+      # used by every build job, and fail before building unless its tasmota_version.h is the tag.
+      - name: Verify the Tasmota version at the source commit
+        id: verify
+        if: steps.decide.outputs.build == 'true'
+        env:
+          TAG: ${{ steps.decide.outputs.tag }}
+          INPUT_REF: ${{ inputs.ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="${INPUT_REF:-${TAG}}"
+          commit=$(curl -sfL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github.sha" \
+            "https://api.github.com/repos/arendst/Tasmota/commits/${ref}")
+          if ! [[ "${commit}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Cannot resolve Tasmota ref ${ref}"
+            exit 1
+          fi
+          hex=$(curl -sfL \
+            "https://raw.githubusercontent.com/arendst/Tasmota/${commit}/tasmota/include/tasmota_version.h" \
+            | sed -nE 's/^const uint32_t TASMOTA_VERSION = (0x[0-9A-Fa-f]{8});.*/\1/p')
+          if [ -z "${hex}" ]; then
+            echo "::error::TASMOTA_VERSION not found in tasmota_version.h at ${commit}"
+            exit 1
+          fi
+          v=$((hex))
+          src="$((v >> 24)).$(((v >> 16) & 255)).$(((v >> 8) & 255))"
+          [ $((v & 255)) -eq 0 ] || src="${src}.$((v & 255))"
+          echo "Tasmota ${ref} = ${commit}, tasmota_version.h says ${src}"
+          if [ "${src}" != "${TAG#v}" ]; then
+            echo "::error::Tasmota ${ref} (${commit}) is version ${src}, not ${TAG#v}. Not building."
+            exit 1
+          fi
+          echo "commit=${commit}" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build ${{ matrix.env }}
     needs: check
@@ -109,13 +152,40 @@ jobs:
           path: integration
           persist-credentials: false
 
-      - name: Checkout Tasmota ${{ needs.check.outputs.tag }}
+      - name: Checkout Tasmota ${{ needs.check.outputs.tag }} (${{ needs.check.outputs.commit }})
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: arendst/Tasmota
-          ref: ${{ needs.check.outputs.tag }}
+          ref: ${{ needs.check.outputs.commit }}
           path: tasmota-src
           persist-credentials: false
+
+      - name: Verify the checked-out source is Tasmota ${{ needs.check.outputs.tag }}
+        working-directory: tasmota-src
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+          COMMIT: ${{ needs.check.outputs.commit }}
+        run: |
+          set -euo pipefail
+          head=$(git rev-parse HEAD)
+          if [ "${head}" != "${COMMIT}" ]; then
+            echo "::error::Checked out ${head}, expected ${COMMIT}"
+            exit 1
+          fi
+          hex=$(sed -nE 's/^const uint32_t TASMOTA_VERSION = (0x[0-9A-Fa-f]{8});.*/\1/p' \
+            tasmota/include/tasmota_version.h)
+          if [ -z "${hex}" ]; then
+            echo "::error::TASMOTA_VERSION not found in tasmota_version.h"
+            exit 1
+          fi
+          v=$((hex))
+          src="$((v >> 24)).$(((v >> 16) & 255)).$(((v >> 8) & 255))"
+          [ $((v & 255)) -eq 0 ] || src="${src}.$((v & 255))"
+          echo "${head}: tasmota_version.h says ${src}"
+          if [ "${src}" != "${TAG#v}" ]; then
+            echo "::error::Source ${head} is Tasmota ${src}, not ${TAG#v}"
+            exit 1
+          fi
 
       - name: Apply the NeoPool build configuration
         run: cp integration/firmware/tasmota/user_config_override.h tasmota-src/tasmota/user_config_override.h
@@ -174,9 +244,10 @@ jobs:
       - name: Package binaries, write manifest, update README
         env:
           TAG: ${{ needs.check.outputs.tag }}
+          COMMIT: ${{ needs.check.outputs.commit }}
         run: |
           set -euo pipefail
-          codename=$(curl -sfL "https://raw.githubusercontent.com/arendst/Tasmota/${TAG}/RELEASENOTES.md" \
+          codename=$(curl -sfL "https://raw.githubusercontent.com/arendst/Tasmota/${COMMIT}/RELEASENOTES.md" \
             | sed -nE "s/^## Changelog ${TAG} (.+)$/\1/p" | head -1)
           export CODENAME="${codename}"
           python3 - <<'PY'
@@ -189,6 +260,7 @@ jobs:
           from datetime import UTC, datetime, timedelta
 
           tag = os.environ["TAG"]
+          commit = os.environ["COMMIT"]
           codename = os.environ.get("CODENAME", "").strip()
           hold_hours = int(os.environ["HOLD_HOURS"])
           dl = pathlib.Path("dl")
@@ -240,6 +312,7 @@ jobs:
           manifest = {
               "tasmota_version": tag.removeprefix("v"),
               "tasmota_tag": tag,
+              "tasmota_commit": commit,
               "tasmota_codename": codename,
               "release_url": f"https://github.com/arendst/Tasmota/releases/tag/{tag}",
               "published_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -250,7 +323,7 @@ jobs:
 
           readme = fw / "README.md"
           title = f"Tasmota {tag} {codename}".rstrip()
-          line = f"The binaries are based on [{title}](https://github.com/arendst/Tasmota/tree/{tag})."
+          line = f"The binaries are based on [{title}](https://github.com/arendst/Tasmota/tree/{commit})."
           text, n = re.subn(r"^The binaries are based on \[.*\]\(.*\)\.$", line, readme.read_text(), flags=re.M)
           if n != 1:
               raise SystemExit("README version line not found")
@@ -261,6 +334,7 @@ jobs:
       - name: Commit and push to main
         env:
           TAG: ${{ needs.check.outputs.tag }}
+          COMMIT: ${{ needs.check.outputs.commit }}
           WORKFLOW_PAT: ${{ secrets.WORKFLOW_PAT }}
         run: |
           set -euo pipefail
@@ -272,7 +346,8 @@ jobs:
             exit 0
           fi
           git commit -m "chore(firmware): Tasmota NeoPool binaries ${TAG}" \
-            -m "Automated build from the ${TAG} tag with firmware/tasmota/user_config_override.h." \
+            -m "Automated build of Tasmota ${TAG} (arendst/Tasmota@${COMMIT})" \
+            -m "Build configuration: firmware/tasmota/user_config_override.h." \
             -m "Offered by the update entity from available_from in firmware/manifest.json (+${HOLD_HOURS} h)."
           # The checkout keeps no credentials: WORKFLOW_PAT (which can bypass main's branch protection)
           # is handed only to the pull and push below, through git's environment config, so it is

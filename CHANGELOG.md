@@ -23,6 +23,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Development tooling** - tests run on `pytest-homeassistant` 2026.11.0, the
   test package published by Home Assistant core.
 
+### Fixed
+
+- **NeoPool firmware v16.1.0 reported 16.0.0.8** - upstream's `v16.1.0` tag
+  points at a development commit that is still 16.0.0.8, so the automated build
+  published that code as 16.1.0 and devices kept being offered the update. The
+  firmware workflow now builds from one resolved commit, refuses to build when
+  its `tasmota_version.h` does not match the tag, accepts a `ref` override for
+  mis-tagged releases, and records `tasmota_commit` in `firmware/manifest.json`.
+  The v16.1.0 images were rebuilt from the real release commit.
+
 ## [2.2.0] - 2026-10-18
 
 Stable release of everything in [2.2.0-beta.1](#220-beta1---2026-10-18)
