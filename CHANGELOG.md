@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-20
+
+Home Assistant 2026.11 migration. **Requires Home Assistant 2026.11.0 or later.**
+
 ### Changed
 
 - **Minimum supported Home Assistant version raised to 2026.11.0** - the
@@ -20,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `water.pools_spas` category and the Platinum quality scale tier.
 - **Validation engine** - forms and actions use probatio, Home Assistant's
   validation engine, instead of voluptuous. No user-visible change.
-- **Development tooling** - tests run on `pytest-homeassistant` 2026.11.0, the
+- **Development tooling** - tests run on `pytest-homeassistant` 2026.11.3, the
   test package published by Home Assistant core.
 - **Firmware hold counts from the Tasmota release** - in `firmware/manifest.json`,
   `published_at` is now the Tasmota release's publish time and `available_from`
