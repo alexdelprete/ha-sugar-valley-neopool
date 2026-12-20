@@ -3,7 +3,7 @@
 This folder contains [Tasmota](https://github.com/arendst/Tasmota) binary files including the
 [driver for Sugar Valley NeoPool Controller](https://tasmota.github.io/docs/NeoPool/).
 
-The binaries are based on [Tasmota v16.1.0](https://github.com/arendst/Tasmota/tree/v16.1.0).
+The binaries are based on [Tasmota v16.1.0 Tim](https://github.com/arendst/Tasmota/tree/bd5bd4dc1756d535a6bf105423d64cb9da8e1e8e).
 
 ## Updating from Home Assistant
 
