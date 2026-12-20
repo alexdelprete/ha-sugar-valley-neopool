@@ -80,8 +80,9 @@ class NeoPoolFirmwareUpdate(NeoPoolMQTTEntity, UpdateEntity):
 
     Offers Install only for the ESP32-family NeoPool builds (FIRMWARE_INSTALLABLE_IMAGES); any
     other device gets a read-only entity that still reports new versions. A newly published
-    version is offered only from the manifest's "available_from" (a 24 h hold after publishing,
-    so the maintainer can test it first); until then the installed version is reported as latest.
+    version is offered only from the manifest's "available_from" (a 24 h hold after the Tasmota
+    release, so the maintainer can test it first; a build made later than that is offered at
+    once); until then the installed version is reported as latest.
     """
 
     _attr_translation_key = "tasmota_firmware"

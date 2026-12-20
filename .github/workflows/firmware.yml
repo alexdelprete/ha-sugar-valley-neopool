@@ -5,12 +5,15 @@ name: Firmware
 # firmware/tasmota/user_config_override.h. The toolchain mirrors Tasmota's own release workflow
 # (Python 3.13 + pioarduino) so the images match official builds apart from the override.
 #
-# Staged rollout: firmware/manifest.json carries "available_from" = build time + HOLD_HOURS. The
-# integration's update entity only offers a version to users once that time has passed, which gives
-# the maintainer a window to test it first: in the Tasmota web UI, Firmware Upgrade -> OTA URL =
+# Staged rollout: firmware/manifest.json carries "published_at" = the Tasmota release's publish time
+# (GitHub release of the tag) and "available_from" = that time + HOLD_HOURS; "built_at" is the build
+# time. The hold counts from the Tasmota release, not from the build: the integration's update entity
+# only offers a version once available_from has passed, so a build made more than HOLD_HOURS after
+# the release is offered at once. Within the hold the maintainer can test it first: in the Tasmota
+# web UI, Firmware Upgrade -> OTA URL =
 # https://raw.githubusercontent.com/alexdelprete/ha-sugar-valley-neopool/main/firmware/<OTA .bin>
-# (the same OtaUrl + Upgrade 1 the update entity sends). To pull a bad build during that window,
-# revert the commit or move "available_from" into the future.
+# (the same OtaUrl + Upgrade 1 the update entity sends). To pull a bad build, revert the commit or
+# move "available_from" into the future.
 
 on:
   schedule:
@@ -41,7 +44,7 @@ concurrency:
 
 env:
   PIOARDUINO_VERSION: "6.2.0"  # keep in step with arendst/Tasmota .github/workflows/Tasmota_build_master.yml
-  HOLD_HOURS: "24"  # staged rollout: hours between publishing and the update entity offering a version
+  HOLD_HOURS: "24"  # staged rollout: hours from the Tasmota release to the update entity offering it
 
 jobs:
   check:
@@ -51,6 +54,7 @@ jobs:
       build: ${{ steps.decide.outputs.build }}
       tag: ${{ steps.decide.outputs.tag }}
       commit: ${{ steps.verify.outputs.commit }}
+      released_at: ${{ steps.verify.outputs.released_at }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -124,6 +128,16 @@ jobs:
             exit 1
           fi
           echo "commit=${commit}" >> "$GITHUB_OUTPUT"
+          # The hold in the manifest counts from the Tasmota release, so the release must exist.
+          released_at=$(curl -sfL -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://api.github.com/repos/arendst/Tasmota/releases/tags/${TAG}" | jq -r '.published_at // empty') \
+            || released_at=""
+          if ! [[ "${released_at}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]; then
+            echo "::error::No published GitHub release for Tasmota ${TAG}"
+            exit 1
+          fi
+          echo "Tasmota ${TAG} released at ${released_at}"
+          echo "released_at=${released_at}" >> "$GITHUB_OUTPUT"
 
   build:
     name: Build ${{ matrix.env }}
@@ -245,6 +259,7 @@ jobs:
         env:
           TAG: ${{ needs.check.outputs.tag }}
           COMMIT: ${{ needs.check.outputs.commit }}
+          RELEASED_AT: ${{ needs.check.outputs.released_at }}
         run: |
           set -euo pipefail
           codename=$(curl -sfL "https://raw.githubusercontent.com/arendst/Tasmota/${COMMIT}/RELEASENOTES.md" \
@@ -309,14 +324,17 @@ jobs:
               manifest_builds[chip] = entry
 
           now = datetime.now(UTC).replace(microsecond=0)
+          released = datetime.fromisoformat(os.environ["RELEASED_AT"]).astimezone(UTC)
+          iso = "%Y-%m-%dT%H:%M:%SZ"
           manifest = {
               "tasmota_version": tag.removeprefix("v"),
               "tasmota_tag": tag,
               "tasmota_commit": commit,
               "tasmota_codename": codename,
               "release_url": f"https://github.com/arendst/Tasmota/releases/tag/{tag}",
-              "published_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-              "available_from": (now + timedelta(hours=hold_hours)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "published_at": released.strftime(iso),
+              "available_from": (released + timedelta(hours=hold_hours)).strftime(iso),
+              "built_at": now.strftime(iso),
               "builds": manifest_builds,
           }
           (fw / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
@@ -348,7 +366,7 @@ jobs:
           git commit -m "chore(firmware): Tasmota NeoPool binaries ${TAG}" \
             -m "Automated build of Tasmota ${TAG} (arendst/Tasmota@${COMMIT})" \
             -m "Build configuration: firmware/tasmota/user_config_override.h." \
-            -m "Offered by the update entity from available_from in firmware/manifest.json (+${HOLD_HOURS} h)."
+            -m "Offered by the update entity from available_from (Tasmota release + ${HOLD_HOURS} h)."
           # The checkout keeps no credentials: WORKFLOW_PAT (which can bypass main's branch protection)
           # is handed only to the pull and push below, through git's environment config, so it is
           # never written to .git/config nor shown on a command line.

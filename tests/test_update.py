@@ -122,6 +122,22 @@ class TestVersionsAndHold:
         assert ent._held is True
         assert ent.latest_version == "15.6.0"
 
+    def test_build_after_hold_offered_at_once(self, mock_config_entry: MagicMock) -> None:
+        """A build made more than the hold after the Tasmota release is offered at once.
+
+        The hold counts from the release (published_at), not from the build (built_at): a
+        just-built image of a release three days old is not held.
+        """
+        ent = _entity(mock_config_entry)
+        ent._manifest = _manifest(
+            published_at=_iso(timedelta(days=-3)),
+            available_from=_iso(timedelta(days=-3, hours=24)),
+            built_at=_iso(timedelta(0)),
+        )
+        assert ent._held is False
+        assert ent.latest_version == "16.0.0"
+        assert ent.available is True
+
     @pytest.mark.parametrize("available_from", [None, 123, "not a date"])
     def test_missing_or_bad_hold_means_no_hold(
         self, mock_config_entry: MagicMock, available_from: Any

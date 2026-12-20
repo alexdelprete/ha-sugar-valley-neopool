@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   validation engine, instead of voluptuous. No user-visible change.
 - **Development tooling** - tests run on `pytest-homeassistant` 2026.11.0, the
   test package published by Home Assistant core.
+- **Firmware hold counts from the Tasmota release** - in `firmware/manifest.json`,
+  `published_at` is now the Tasmota release's publish time and `available_from`
+  that time plus the 24 h hold, so a build made later than that is offered at
+  once. The build time moves to the new `built_at` field.
 
 ### Fixed
 

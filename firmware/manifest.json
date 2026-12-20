@@ -4,8 +4,9 @@
   "tasmota_commit": "bd5bd4dc1756d535a6bf105423d64cb9da8e1e8e",
   "tasmota_codename": "Tim",
   "release_url": "https://github.com/arendst/Tasmota/releases/tag/v16.1.0",
-  "published_at": "2026-12-20T05:10:18Z",
-  "available_from": "2026-12-21T05:10:18Z",
+  "published_at": "2026-12-17T16:21:48Z",
+  "available_from": "2026-12-18T16:21:48Z",
+  "built_at": "2026-12-20T05:10:18Z",
   "builds": {
     "esp8266": {
       "env": "tasmota",
