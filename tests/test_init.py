@@ -482,10 +482,10 @@ class TestGetDeviceInfo:
 
         device_info = get_device_info(entry)
 
-        assert device_info["identifiers"] == {(DOMAIN, "ABC123")}
-        assert device_info["name"] == "Test Pool"
+        assert device_info.identifiers == {(DOMAIN, "ABC123")}
+        assert device_info.name == "Test Pool"
         # sw_version is None when no runtime_data with fw_version
-        assert device_info["sw_version"] is None
+        assert device_info.sw_version is None
 
     def test_get_device_info_with_runtime_data(self) -> None:
         """Test getting device info with runtime_data containing fw_version."""
@@ -507,11 +507,11 @@ class TestGetDeviceInfo:
 
         device_info = get_device_info(entry)
 
-        assert device_info["identifiers"] == {(DOMAIN, "ABC123")}
-        assert device_info["name"] == "Test Pool"
-        assert device_info["manufacturer"] == "Sugar Valley"
-        assert device_info["model"] == "Bayrol"
-        assert device_info["sw_version"] == "Powerunit V6.0.0"
+        assert device_info.identifiers == {(DOMAIN, "ABC123")}
+        assert device_info.name == "Test Pool"
+        assert device_info.manufacturer == "Sugar Valley"
+        assert device_info.model == "Bayrol"
+        assert device_info.sw_version == "Powerunit V6.0.0"
 
     def test_get_device_info_default_name(self) -> None:
         """Test device info uses default name."""
@@ -524,7 +524,7 @@ class TestGetDeviceInfo:
 
         device_info = get_device_info(entry)
 
-        assert device_info["name"] == DEFAULT_DEVICE_NAME
+        assert device_info.name == DEFAULT_DEVICE_NAME
 
 
 class TestNeoPoolData:

@@ -1819,7 +1819,7 @@ class TestGetDeviceInfoConfigUrl:
 
         device_info = get_device_info(entry)
 
-        assert device_info["configuration_url"] == "http://192.168.1.50"
+        assert device_info.configuration_url == "http://192.168.1.50"
 
     def test_config_url_without_device_ip(self) -> None:
         """Test config_url falls back to Tasmota docs."""
@@ -1838,7 +1838,7 @@ class TestGetDeviceInfoConfigUrl:
 
         device_info = get_device_info(entry)
 
-        assert device_info["configuration_url"] == "https://tasmota.github.io/docs/NeoPool/"
+        assert device_info.configuration_url == "https://tasmota.github.io/docs/NeoPool/"
 
 
 # ---------------------------------------------------------------------------
