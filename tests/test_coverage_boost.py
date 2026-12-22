@@ -427,10 +427,10 @@ class TestGetDeviceInfo:
 
         result = get_device_info(entry)
 
-        assert result["name"] == "My Pool"
-        assert (DOMAIN, "XYZ789") in result["identifiers"]
-        assert result["manufacturer"] == "Sugar Valley"
-        assert result["model"] == "NeoPool Controller"
+        assert result.name == "My Pool"
+        assert (DOMAIN, "XYZ789") in result.identifiers
+        assert result.manufacturer == "Sugar Valley"
+        assert result.model == "NeoPool Controller"
 
     def test_device_info_uses_defaults(self) -> None:
         """Test get_device_info uses defaults when data missing."""
@@ -442,9 +442,9 @@ class TestGetDeviceInfo:
         result = get_device_info(entry)
 
         # Should use default device name (DEFAULT_DEVICE_NAME = "NeoPool")
-        assert result["name"] == "NeoPool"
+        assert result.name == "NeoPool"
         # Empty nodeid in identifiers
-        assert (DOMAIN, "") in result["identifiers"]
+        assert (DOMAIN, "") in result.identifiers
 
 
 class TestCreateValueFn:

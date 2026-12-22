@@ -452,9 +452,9 @@ class TestGetDeviceInfo:
 
         info = get_device_info(entry)
 
-        assert info["manufacturer"] == "Sugar Valley"
-        assert info["model"] == "Hayward"
-        assert info["sw_version"] == "Powerunit V2.0.0"
+        assert info.manufacturer == "Sugar Valley"
+        assert info.model == "Hayward"
+        assert info.sw_version == "Powerunit V2.0.0"
 
     def test_device_info_without_runtime_data(self) -> None:
         """Test device info uses defaults without runtime_data."""
@@ -467,8 +467,8 @@ class TestGetDeviceInfo:
 
         info = get_device_info(entry)
 
-        assert info["manufacturer"] == "Sugar Valley"
-        assert info["sw_version"] is None
+        assert info.manufacturer == "Sugar Valley"
+        assert info.sw_version is None
 
 
 class TestAsyncRemoveConfigEntryDevice:
