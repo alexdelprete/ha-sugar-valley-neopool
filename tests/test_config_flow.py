@@ -230,6 +230,7 @@ async def test_options_flow_init(hass: HomeAssistant) -> None:
     """Test options flow initialization."""
     entry = MockConfigEntry(
         domain=DOMAIN,
+        minor_version=0,
         data={
             CONF_DEVICE_NAME: "Test Pool",
             CONF_DISCOVERY_PREFIX: "SmartPool",
@@ -249,6 +250,7 @@ async def test_reconfigure_flow_init(hass: HomeAssistant) -> None:
     """Test reconfigure flow initialization."""
     entry = MockConfigEntry(
         domain=DOMAIN,
+        minor_version=0,
         data={
             CONF_DEVICE_NAME: "Test Pool",
             CONF_DISCOVERY_PREFIX: "SmartPool",
@@ -267,6 +269,7 @@ async def test_reconfigure_flow_invalid_topic(hass: HomeAssistant) -> None:
     """Test reconfigure flow with invalid topic."""
     entry = MockConfigEntry(
         domain=DOMAIN,
+        minor_version=0,
         data={
             CONF_DEVICE_NAME: "Test Pool",
             CONF_DISCOVERY_PREFIX: "SmartPool",
@@ -1573,12 +1576,14 @@ class TestGetTopicsFromConfig:
         """Test getting configured topics."""
         entry1 = MockConfigEntry(
             domain=DOMAIN,
+            minor_version=0,
             data={CONF_DISCOVERY_PREFIX: "Pool1"},
         )
         entry1.add_to_hass(hass)
 
         entry2 = MockConfigEntry(
             domain=DOMAIN,
+            minor_version=0,
             data={CONF_DISCOVERY_PREFIX: "Pool2"},
         )
         entry2.add_to_hass(hass)

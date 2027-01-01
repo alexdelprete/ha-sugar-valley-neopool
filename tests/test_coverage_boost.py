@@ -52,12 +52,14 @@ class TestGetTopicsFromConfig:
         """Test returns topics from existing config entries."""
         entry1 = MockConfigEntry(
             domain=DOMAIN,
+            minor_version=0,
             data={CONF_DISCOVERY_PREFIX: "SmartPool1"},
         )
         entry1.add_to_hass(hass)
 
         entry2 = MockConfigEntry(
             domain=DOMAIN,
+            minor_version=0,
             data={CONF_DISCOVERY_PREFIX: "SmartPool2"},
         )
         entry2.add_to_hass(hass)
@@ -110,6 +112,7 @@ class TestOptionsFlow:
         """Test options flow init step shows form."""
         entry = MockConfigEntry(
             domain=DOMAIN,
+            minor_version=0,
             data={
                 CONF_DEVICE_NAME: "Test Pool",
                 CONF_DISCOVERY_PREFIX: "SmartPool",
@@ -128,6 +131,7 @@ class TestOptionsFlow:
         """Test options flow creates entry with user input."""
         entry = MockConfigEntry(
             domain=DOMAIN,
+            minor_version=0,
             data={
                 CONF_DEVICE_NAME: "Test Pool",
                 CONF_DISCOVERY_PREFIX: "SmartPool",
@@ -162,6 +166,7 @@ class TestOptionsFlow:
         """Test options flow shows existing values."""
         entry = MockConfigEntry(
             domain=DOMAIN,
+            minor_version=0,
             data={
                 CONF_DEVICE_NAME: "Test Pool",
                 CONF_DISCOVERY_PREFIX: "SmartPool",
@@ -391,6 +396,7 @@ class TestAsyncRemoveConfigEntryDevice:
         """Test function always returns True to allow device removal."""
         entry = MockConfigEntry(
             domain=DOMAIN,
+            minor_version=0,
             data={
                 CONF_DEVICE_NAME: "Test Pool",
                 CONF_DISCOVERY_PREFIX: "SmartPool",
@@ -418,6 +424,7 @@ class TestGetDeviceInfo:
         """Test get_device_info returns correct DeviceInfo."""
         entry = MockConfigEntry(
             domain=DOMAIN,
+            minor_version=0,
             data={
                 CONF_DEVICE_NAME: "My Pool",
                 CONF_DISCOVERY_PREFIX: "SmartPool",
@@ -436,6 +443,7 @@ class TestGetDeviceInfo:
         """Test get_device_info uses defaults when data missing."""
         entry = MockConfigEntry(
             domain=DOMAIN,
+            minor_version=0,
             data={},
         )
 
