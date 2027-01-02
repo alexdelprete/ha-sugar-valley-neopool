@@ -15,5 +15,5 @@
   "mqtt": ["+/tele/+/SENSOR"],
   "quality_scale": "platinum",
   "requirements": [],
-  "version": "2.2.2"
+  "version": "2.2.3"
 }
