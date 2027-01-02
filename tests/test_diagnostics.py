@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from unittest.mock import MagicMock, patch
+
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -13,7 +15,12 @@ from custom_components.sugar_valley_neopool.const import (
     DOMAIN,
     VERSION,
 )
-from custom_components.sugar_valley_neopool.diagnostics import async_get_config_entry_diagnostics
+from custom_components.sugar_valley_neopool.diagnostics import (
+    ISSUE_KEYS_TO_REDACT,
+    async_get_config_entry_diagnostics,
+)
+from custom_components.sugar_valley_neopool.repairs import create_device_offline_issue
+from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
 
@@ -229,3 +236,17 @@ class TestDiagnostics:
 
         assert result["sensors"] == {}
         assert result["device"]["available"] is False
+
+
+def test_issue_placeholders_are_redacted() -> None:
+    """What identifies the installation is redacted in exported repair issues."""
+    with patch("custom_components.sugar_valley_neopool.repairs.ir.async_create_issue") as create:
+        create_device_offline_issue(
+            MagicMock(), "id", "secret name", "secret/topic", "12:00", "5 min"
+        )
+    assert create.call_count == 1
+    for call in create.call_args_list:
+        placeholders = async_redact_data(
+            call.kwargs["translation_placeholders"], ISSUE_KEYS_TO_REDACT
+        )
+        assert "secret" not in str(placeholders)

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Marketplace connectivity filter** - the manifest declares `mqtt`.
+- **Repair issues in downloaded diagnostics are redacted** - from Home Assistant 2027.1 on, the
+  device name and the MQTT topic no longer show in the repair issues that the file holds.
+
 ## [2.2.1] - 2026-12-20
 
 Home Assistant 2026.11 migration. **Requires Home Assistant 2026.11.0 or later.**

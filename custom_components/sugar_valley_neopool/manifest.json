@@ -5,6 +5,7 @@
   "categories": ["water.pools_spas"],
   "codeowners": ["@alexdelprete"],
   "config_flow": true,
+  "connectivity": ["mqtt"],
   "dependencies": ["mqtt"],
   "documentation": "https://github.com/alexdelprete/ha-sugar-valley-neopool",
   "integration_type": "hub",
